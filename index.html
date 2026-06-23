@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Happy Birthday — A Journey Celebrated</title>
+<style>
+/* ============================================================
+   RESET & ROOT TOKENS
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --white:   #FFFFFF;
+  --offwhite:#F9F8F6;
+  --cream:   #FBF9F5;
+  --gold:    #C9972B;
+  --gold-lt: #E8C267;
+  --gold-dk: #8B6319;
+  --cobalt:  #1A3A6B;
+  --cobalt-lt:#2E5FAD;
+  --cobalt-dk:#0D1E3C;
+  --crimson: #B01C2E;
+  --crimson-lt:#D93047;
+  --onyx:    #111214;
+  --onyx-lt: #2B2D30;
+  --shadow-sm: 0 2px 12px rgba(17,18,20,.07);
+  --shadow-md: 0 8px 32px rgba(17,18,20,.10);
+  --shadow-lg: 0 24px 72px rgba(17,18,20,.14);
+  --shadow-xl: 0 40px 120px rgba(17,18,20,.18);
+  --radius-sm: 12px;
+  --radius-md: 24px;
+  --radius-lg: 40px;
+  --radius-xl: 60px;
+  --ease-silk: cubic-bezier(.25,.8,.25,1);
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --ease-cinema: cubic-bezier(.76,0,.24,1);
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  background: var(--white);
+  color: var(--onyx);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   STAGE & SCREENS
+   ============================================================ */
+#stage {
+  position: fixed; inset: 0;
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(40px);
+  transition: opacity .9s var(--ease-cinema), transform .9s var(--ease-cinema);
+  overflow: hidden;
+  padding: 24px 20px;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+.screen.exit-up {
+  opacity: 0;
+  transform: translateY(-60px);
+  pointer-events: none;
+  transition: opacity .75s var(--ease-cinema), transform .75s var(--ease-cinema);
+}
+
+/* ============================================================
+   DECORATIVE BACKGROUND LAYER (shared across all screens)
+   ============================================================ */
+.bg-canvas {
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: .18;
+  animation: orbDrift 18s ease-in-out infinite alternate;
+}
+.bg-orb:nth-child(1){
+  width: 420px; height: 420px;
+  background: var(--gold-lt);
+  top: -120px; left: -120px;
+  animation-duration: 20s;
+}
+.bg-orb:nth-child(2){
+  width: 340px; height: 340px;
+  background: var(--cobalt-lt);
+  bottom: -80px; right: -60px;
+  animation-duration: 24s; animation-delay: -8s;
+}
+.bg-orb:nth-child(3){
+  width: 260px; height: 260px;
+  background: var(--crimson-lt);
+  top: 40%; left: -60px;
+  animation-duration: 22s; animation-delay: -4s;
+}
+.bg-orb:nth-child(4){
+  width: 200px; height: 200px;
+  background: var(--gold);
+  top: 20%; right: -40px;
+  animation-duration: 17s; animation-delay: -11s;
+}
+@keyframes orbDrift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(30px,20px) scale(1.08); }
+}
+
+/* Corner ornaments */
+.corner-ornament {
+  position: absolute;
+  width: 110px; height: 110px;
+  pointer-events: none;
+  z-index: 1;
+}
+.co-tl { top: 0; left: 0; transform-origin: top left; }
+.co-tr { top: 0; right: 0; transform-origin: top right; transform: scaleX(-1); }
+.co-bl { bottom: 0; left: 0; transform-origin: bottom left; transform: scaleY(-1); }
+.co-br { bottom: 0; right: 0; transform-origin: bottom right; transform: scale(-1); }
+
+.corner-ornament svg { width: 100%; height: 100%; }
+
+/* Horizontal rule lines */
+.deco-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,151,43,.35) 30%, rgba(26,58,107,.25) 70%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+.deco-line.top    { top: 48px; }
+.deco-line.bottom { bottom: 48px; }
+
+/* Floating micro-shapes */
+.micro-shape {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  animation: microFloat 0s linear infinite;
+}
+@keyframes microFloat {
+  0%   { transform: translateY(0) rotate(0deg);   opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ============================================================
+   SCREEN 1 — GREETING CARD
+   ============================================================ */
+#screen-1 { background: var(--cream); z-index: 10; }
+
+.card-outer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl), 0 0 0 1px rgba(201,151,43,.12);
+  padding: 44px 36px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  animation: cardRise .9s .3s var(--ease-spring) both;
+  overflow: hidden;
+}
+@keyframes cardRise {
+  from { opacity: 0; transform: translateY(36px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Top gold bar */
+.card-outer::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--crimson), var(--gold), var(--cobalt));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.card-badge {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 20px;
+  background: linear-gradient(135deg, var(--gold-dk), var(--gold));
+  border-radius: 40px;
+  box-shadow: 0 4px 20px rgba(201,151,43,.35);
+}
+.card-badge span {
+  font-family: 'Georgia', serif;
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--white);
+  font-weight: 700;
+}
+
+.card-title {
+  text-align: center;
+  line-height: 1.18;
+}
+.card-title .big {
+  display: block;
+  font-size: clamp(28px, 7vw, 40px);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--onyx);
+  letter-spacing: -.01em;
+}
+.card-title .sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-family: 'Georgia', serif;
+}
+
+.card-divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.card-divider::before,
+.card-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,151,43,.4));
+}
+.card-divider::after {
+  background: linear-gradient(90deg, rgba(201,151,43,.4), transparent);
+}
+.card-divider-icon {
+  width: 18px; height: 18px;
+  flex-shrink: 0;
+}
+
+.card-body {
+  font-size: clamp(14px, 3.8vw, 16px);
+  line-height: 1.85;
+  color: #3C3A38;
+  text-align: center;
+  font-family: 'Georgia', serif;
+  font-style: italic;
+  letter-spacing: .012em;
+}
+
+.card-signature {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.card-sig-name {
+  font-size: clamp(18px, 5vw, 24px);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--cobalt);
+  letter-spacing: .02em;
+}
+.card-sig-date {
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gold-dk);
+}
+
+/* CTA Button */
+.btn-primary {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  padding: 18px 32px;
+  background: linear-gradient(135deg, var(--onyx) 0%, var(--onyx-lt) 100%);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  letter-spacing: .09em;
+  font-style: italic;
+  box-shadow: var(--shadow-md), 0 0 0 1px rgba(255,255,255,.08) inset;
+  transition: transform .22s var(--ease-spring), box-shadow .22s var(--ease-spring), background .22s;
+  animation: btnRise .9s .7s var(--ease-spring) both;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  overflow: hidden;
+}
+@keyframes btnRise {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.btn-primary::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(201,151,43,.18), transparent);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:active { transform: translateY(0) scale(.97); box-shadow: var(--shadow-sm); }
+
+.btn-arrow {
+  display: flex; align-items: center;
+  transition: transform .3s var(--ease-spring);
+}
+.btn-primary:hover .btn-arrow { transform: translateX(4px); }
+
+/* ============================================================
+   SCREEN 2 — CANDLE
+   ============================================================ */
+#screen-2 { background: var(--cream); z-index: 9; }
+
+.candle-scene {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+.candle-label {
+  text-align: center;
+  animation: fadeUp .8s .2s var(--ease-silk) both;
+}
+.candle-label h2 {
+  font-size: clamp(22px, 6vw, 30px);
+  font-style: italic;
+  color: var(--onyx);
+  letter-spacing: -.01em;
+  line-height: 1.25;
+}
+.candle-label p {
+  margin-top: 8px;
+  font-size: 13px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--gold-dk);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Candle structure */
+.candle-wrap {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  animation: fadeUp .8s .35s var(--ease-silk) both;
+}
+
+/* Flame container */
+.flame-container {
+  position: relative;
+  width: 60px;
+  height: 110px;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end;
+  margin-bottom: -4px;
+  z-index: 3;
+}
+
+.flame-glow {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,200,80,.6) 0%, rgba(255,120,30,.25) 50%, transparent 75%);
+  animation: glowPulse 1.8s ease-in-out infinite alternate;
+  transition: opacity .8s, transform .8s;
+}
+@keyframes glowPulse {
+  from { transform: translateX(-50%) scale(1);   opacity: .9; }
+  to   { transform: translateX(-50%) scale(1.15); opacity: 1; }
+}
+
+.flame {
+  position: relative;
+  width: 22px; height: 58px;
+  flex-shrink: 0;
+  transition: opacity .6s, transform .6s;
+}
+.flame-outer {
+  position: absolute;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 22px; height: 58px;
+  background: linear-gradient(180deg, #FFE066 0%, #FF9500 45%, #E84000 80%, #7A1800 100%);
+  border-radius: 50% 50% 25% 25% / 60% 60% 30% 30%;
+  animation: flameWave 1.4s ease-in-out infinite alternate;
+  filter: blur(.5px);
+}
+.flame-inner {
+  position: absolute;
+  bottom: 4px; left: 50%; transform: translateX(-50%);
+  width: 11px; height: 34px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF5A0 30%, #FFD040 70%, transparent 100%);
+  border-radius: 50% 50% 25% 25% / 60% 60% 30% 30%;
+  animation: flameWave 1.1s ease-in-out infinite alternate-reverse;
+}
+@keyframes flameWave {
+  0%   { transform: translateX(-50%) scaleX(1)    skewX(0deg);   }
+  33%  { transform: translateX(-50%) scaleX(1.05) skewX(4deg);   }
+  66%  { transform: translateX(-50%) scaleX(.95)  skewX(-3deg);  }
+  100% { transform: translateX(-50%) scaleX(1.08) skewX(-5deg);  }
+}
+
+/* Smoke (hidden by default, shown after blow) */
+.smoke-wrap {
+  position: absolute;
+  bottom: 58px; left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  display: flex; justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.smoke-particle {
+  position: absolute;
+  bottom: 0; left: 50%;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(80,80,80,.45);
+  filter: blur(3px);
+  opacity: 0;
+}
+.smoke-particle:nth-child(1){ animation: smokeDrift 2.2s .0s ease-out infinite; }
+.smoke-particle:nth-child(2){ animation: smokeDrift 2.2s .4s ease-out infinite; margin-left: -12px; }
+.smoke-particle:nth-child(3){ animation: smokeDrift 2.2s .8s ease-out infinite; margin-left: 12px; }
+@keyframes smokeDrift {
+  0%  { transform: translate(-50%, 0)  scale(1);   opacity: 0; }
+  15% { opacity: .7; }
+  100%{ transform: translate(calc(-50% + 20px), -80px) scale(3); opacity: 0; }
+}
+
+.flame-container.extinguished .flame-outer,
+.flame-container.extinguished .flame-inner,
+.flame-container.extinguished .flame-glow {
+  opacity: 0; transform: translateX(-50%) scaleY(0);
+}
+.flame-container.extinguished .smoke-wrap { opacity: 1; }
+
+/* Wick */
+.wick {
+  width: 2px; height: 12px;
+  background: linear-gradient(180deg, #444 0%, #222 100%);
+  border-radius: 1px;
+  z-index: 2;
+  margin-bottom: -2px;
+}
+
+/* Candle body */
+.candle-body {
+  position: relative;
+  width: 68px; height: 180px;
+  background: linear-gradient(160deg, #FAFAFA 0%, #F0EDE8 40%, #E4DDD4 70%, #D6CCBF 100%);
+  border-radius: 8px 8px 6px 6px;
+  box-shadow: var(--shadow-md), inset -6px 0 16px rgba(0,0,0,.07), inset 6px 0 8px rgba(255,255,255,.8);
+  overflow: hidden;
+}
+.candle-stripe {
+  position: absolute;
+  left: 0; right: 0;
+  height: 12px;
+  opacity: .5;
+}
+.candle-stripe:nth-child(1){ top: 28px; background: linear-gradient(90deg, transparent, rgba(201,151,43,.55), transparent); }
+.candle-stripe:nth-child(2){ top: 66px; background: linear-gradient(90deg, transparent, rgba(26,58,107,.35), transparent); }
+.candle-stripe:nth-child(3){ top: 104px; background: linear-gradient(90deg, transparent, rgba(176,28,46,.4), transparent); }
+.candle-stripe:nth-child(4){ top: 142px; background: linear-gradient(90deg, transparent, rgba(201,151,43,.35), transparent); }
+.candle-shine {
+  position: absolute;
+  top: 0; left: 12px;
+  width: 8px; height: 100%;
+  background: linear-gradient(180deg, rgba(255,255,255,.8) 0%, rgba(255,255,255,.3) 50%, transparent 100%);
+  border-radius: 4px;
+}
+.candle-wax-drip {
+  position: absolute;
+  top: -4px; left: 18px;
+  width: 14px; height: 20px;
+  background: rgba(240,237,232,.9);
+  border-radius: 0 0 50% 50%;
+  box-shadow: inset 0 4px 8px rgba(0,0,0,.06);
+}
+
+/* Candle base plate */
+.candle-plate {
+  width: 120px; height: 14px;
+  background: linear-gradient(180deg, #E8E2D8, #D4CCBD);
+  border-radius: 50% / 70%;
+  box-shadow: var(--shadow-sm), 0 4px 20px rgba(0,0,0,.08);
+  margin-top: -4px;
+}
+
+/* Candle ambient light on bg */
+.candle-light-bg {
+  position: absolute;
+  bottom: 120px; left: 50%;
+  transform: translateX(-50%);
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,200,60,.22) 0%, transparent 70%);
+  pointer-events: none;
+  animation: candleLight 2s ease-in-out infinite alternate;
+  transition: opacity 1.2s;
+  z-index: 1;
+}
+@keyframes candleLight {
+  from { transform: translateX(-50%) scale(1);   opacity: .8; }
+  to   { transform: translateX(-50%) scale(1.12); opacity: 1; }
+}
+
+.candle-cta-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  z-index: 2;
+  animation: fadeUp .8s .6s var(--ease-silk) both;
+}
+.candle-hint {
+  font-size: 13px;
+  color: rgba(60,58,56,.6);
+  font-style: italic;
+  letter-spacing: .04em;
+}
+
+.btn-blow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 17px 40px;
+  background: linear-gradient(135deg, var(--crimson-lt), var(--crimson));
+  color: var(--white);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  letter-spacing: .08em;
+  font-style: italic;
+  box-shadow: 0 8px 32px rgba(176,28,46,.35), 0 0 0 1px rgba(255,255,255,.12) inset;
+  transition: transform .22s var(--ease-spring), box-shadow .22s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  overflow: hidden;
+}
+.btn-blow::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -60%;
+  width: 40%; height: 200%;
+  background: rgba(255,255,255,.18);
+  transform: skewX(-20deg);
+  transition: left .4s var(--ease-cinema);
+}
+.btn-blow:hover::after { left: 130%; }
+.btn-blow:hover { transform: translateY(-3px); box-shadow: 0 14px 44px rgba(176,28,46,.4); }
+.btn-blow:active { transform: scale(.96); }
+
+/* ============================================================
+   SCREEN 3 — 3D LOVE OBJECT
+   ============================================================ */
+#screen-3 {
+  background: var(--onyx);
+  z-index: 8;
+}
+#screen-3 .bg-orb:nth-child(1){ background: var(--crimson); opacity: .22; }
+#screen-3 .bg-orb:nth-child(2){ background: var(--gold);    opacity: .18; }
+#screen-3 .bg-orb:nth-child(3){ background: var(--cobalt);  opacity: .2; }
+#screen-3 .bg-orb:nth-child(4){ background: var(--crimson); opacity: .14; }
+#screen-3 .deco-line {
+  background: linear-gradient(90deg, transparent, rgba(201,151,43,.28) 30%, rgba(255,255,255,.1) 70%, transparent);
+}
+#screen-3 .corner-ornament svg path,
+#screen-3 .corner-ornament svg line,
+#screen-3 .corner-ornament svg circle {
+  stroke: rgba(201,151,43,.45) !important;
+}
+
+.love-scene {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+}
+
+/* 3D Perspective wrapper */
+.love-3d-wrap {
+  perspective: 900px;
+  perspective-origin: 50% 45%;
+  animation: fadeUp .9s .2s var(--ease-silk) both;
+}
+
+.love-3d {
+  position: relative;
+  width: 220px; height: 200px;
+  transform-style: preserve-3d;
+  animation: love3DSpin 12s linear infinite;
+}
+@keyframes love3DSpin {
+  from { transform: rotateY(0deg) rotateX(8deg); }
+  to   { transform: rotateY(360deg) rotateX(8deg); }
+}
+
+/* Heart shape via CSS clip */
+.heart-body {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.heart-svg-wrap {
+  width: 220px; height: 200px;
+  filter: drop-shadow(0 0 32px rgba(185,28,46,.65))
+          drop-shadow(0 0 60px rgba(185,28,46,.4))
+          drop-shadow(0 16px 40px rgba(0,0,0,.5));
+}
+
+/* SVG heart faces for 3D illusion */
+.heart-face {
+  position: absolute;
+  width: 220px; height: 200px;
+  backface-visibility: hidden;
+}
+.heart-face.front { transform: translateZ(14px); }
+.heart-face.back  { transform: translateZ(-14px) rotateY(180deg); }
+.heart-face.shadow-face {
+  transform: translateZ(-14px) translateY(20px) rotateX(-90deg);
+  filter: blur(18px);
+  opacity: .35;
+}
+
+.love-text-wrap {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) translateZ(20px);
+  text-align: center;
+  white-space: nowrap;
+  z-index: 5;
+  pointer-events: none;
+}
+.love-hb-text {
+  display: block;
+  font-size: clamp(13px, 3.5vw, 17px);
+  font-weight: 700;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--white);
+  text-shadow: 0 0 20px rgba(255,240,180,1), 0 0 40px rgba(255,200,80,.8), 0 2px 8px rgba(0,0,0,.6);
+  animation: textGlow 2.2s ease-in-out infinite alternate;
+}
+@keyframes textGlow {
+  from { text-shadow: 0 0 16px rgba(255,240,180,.9), 0 0 32px rgba(255,200,80,.6), 0 2px 8px rgba(0,0,0,.6); }
+  to   { text-shadow: 0 0 28px rgba(255,255,200,1),  0 0 60px rgba(255,210,80,.9), 0 0 80px rgba(255,150,30,.4), 0 2px 8px rgba(0,0,0,.6); }
+}
+.love-sub-text {
+  display: block;
+  margin-top: 3px;
+  font-size: clamp(8px, 2vw, 10px);
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  color: rgba(255,240,180,.75);
+}
+
+/* Particles */
+.particle-field {
+  position: absolute; inset: -80px;
+  pointer-events: none;
+  z-index: 1;
+}
+.ptcl {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ptclFloat linear infinite;
+}
+@keyframes ptclFloat {
+  0%   { transform: translateY(0) scale(1);    opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { transform: translateY(-280px) scale(.4); opacity: 0; }
+}
+
+.love-caption {
+  text-align: center;
+  z-index: 2;
+  animation: fadeUp .9s .45s var(--ease-silk) both;
+}
+.love-caption h2 {
+  font-size: clamp(20px, 5.5vw, 28px);
+  font-style: italic;
+  color: var(--white);
+  letter-spacing: .02em;
+  text-shadow: 0 2px 20px rgba(201,151,43,.35);
+}
+.love-caption p {
+  margin-top: 8px;
+  font-size: 12px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(201,151,43,.75);
+}
+
+.btn-gold {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 17px 44px;
+  background: linear-gradient(135deg, var(--gold-dk) 0%, var(--gold) 50%, var(--gold-lt) 100%);
+  color: var(--onyx);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  letter-spacing: .09em;
+  font-style: italic;
+  font-weight: 700;
+  box-shadow: 0 8px 36px rgba(201,151,43,.45), 0 0 0 1px rgba(255,255,255,.2) inset;
+  transition: transform .22s var(--ease-spring), box-shadow .22s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  animation: fadeUp .9s .65s var(--ease-silk) both;
+  overflow: hidden;
+}
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 40%; height: 200%;
+  background: rgba(255,255,255,.3);
+  transform: skewX(-20deg);
+  transition: left .4s var(--ease-cinema);
+}
+.btn-gold:hover::after { left: 140%; }
+.btn-gold:hover { transform: translateY(-3px); box-shadow: 0 14px 50px rgba(201,151,43,.55); }
+.btn-gold:active { transform: scale(.96); }
+
+/* ============================================================
+   SCREEN 4 — CLOSING MESSAGE
+   ============================================================ */
+#screen-4 { background: var(--cream); z-index: 7; }
+
+.closing-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+.closing-monogram {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-dk), var(--gold-lt));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 32px rgba(201,151,43,.4);
+  animation: fadeUp .8s .1s var(--ease-silk) both;
+  flex-shrink: 0;
+}
+.closing-monogram svg { width: 28px; height: 28px; }
+
+.closing-eyebrow {
+  font-size: 11px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--gold-dk);
+  animation: fadeUp .8s .2s var(--ease-silk) both;
+}
+
+.closing-title {
+  text-align: center;
+  animation: fadeUp .8s .3s var(--ease-silk) both;
+}
+.closing-title h2 {
+  font-size: clamp(24px, 7vw, 36px);
+  font-style: italic;
+  color: var(--onyx);
+  line-height: 1.2;
+  letter-spacing: -.01em;
+}
+
+.closing-divider {
+  width: 60px; height: 3px;
+  background: linear-gradient(90deg, var(--crimson), var(--gold), var(--cobalt));
+  border-radius: 2px;
+  animation: fadeUp .8s .35s var(--ease-silk) both;
+}
+
+.closing-body {
+  text-align: center;
+  animation: fadeUp .8s .45s var(--ease-silk) both;
+}
+.closing-body p {
+  font-size: clamp(14px, 3.8vw, 16px);
+  line-height: 1.88;
+  color: #3C3A38;
+  font-family: 'Georgia', serif;
+  font-style: italic;
+  letter-spacing: .01em;
+}
+
+.closing-tags {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  animation: fadeUp .8s .55s var(--ease-silk) both;
+}
+.tag {
+  padding: 7px 16px;
+  border-radius: 40px;
+  font-size: 11px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-family: 'Georgia', serif;
+}
+.tag-gold   { background: rgba(201,151,43,.12); color: var(--gold-dk); border: 1px solid rgba(201,151,43,.28); }
+.tag-cobalt { background: rgba(26,58,107,.08);  color: var(--cobalt);  border: 1px solid rgba(26,58,107,.2); }
+.tag-red    { background: rgba(176,28,46,.08);  color: var(--crimson); border: 1px solid rgba(176,28,46,.2); }
+
+.btn-restart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 17px 36px;
+  background: transparent;
+  color: var(--onyx);
+  border: 2px solid var(--onyx);
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  letter-spacing: .09em;
+  font-style: italic;
+  transition: all .3s var(--ease-spring);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  animation: fadeUp .8s .65s var(--ease-silk) both;
+  overflow: hidden;
+  z-index: 0;
+}
+.btn-restart::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--onyx);
+  border-radius: 48px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s var(--ease-cinema);
+  z-index: -1;
+}
+.btn-restart:hover { color: var(--white); }
+.btn-restart:hover::before { transform: scaleX(1); }
+.btn-restart:active { transform: scale(.96); }
+
+/* ============================================================
+   CORNER ORNAMENT SVG PATHS
+   ============================================================ */
+.co-svg-path { fill: none; stroke-width: 1; }
+.co-line { stroke: rgba(201,151,43,.5); }
+.co-accent { stroke: rgba(26,58,107,.3); }
+.co-dot { fill: rgba(176,28,46,.5); stroke: none; }
+
+/* ============================================================
+   CONFETTI LAYER
+   ============================================================ */
+#confetti-layer {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+  overflow: hidden;
+}
+.cf {
+  position: absolute;
+  top: -20px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: cfFall linear forwards;
+}
+@keyframes cfFall {
+  0%  { transform: translateY(0) rotate(0deg) scale(1);   opacity: 1; }
+  80% { opacity: 1; }
+  100%{ transform: translateY(110vh) rotate(720deg) scale(.6); opacity: 0; }
+}
+
+/* ============================================================
+   TRANSITION CURTAIN
+   ============================================================ */
+#curtain {
+  position: fixed; inset: 0; z-index: 500;
+  background: var(--onyx);
+  opacity: 0; pointer-events: none;
+  transition: opacity .45s var(--ease-cinema);
+}
+#curtain.show { opacity: 1; pointer-events: all; }
+
+/* ============================================================
+   PROGRESS DOTS
+   ============================================================ */
+#progress-dots {
+  position: fixed;
+  right: 18px; top: 50%;
+  transform: translateY(-50%);
+  z-index: 200;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(17,18,20,.2);
+  transition: all .4s var(--ease-spring);
+}
+.dot.active {
+  background: var(--gold);
+  transform: scale(1.5);
+  box-shadow: 0 0 8px rgba(201,151,43,.6);
+}
+#screen-3 ~ #progress-dots .dot,
+#screen-3 #progress-dots .dot { background: rgba(255,255,255,.2); }
+
+/* Dark screen dots */
+body.dark-screen .dot { background: rgba(255,255,255,.2); }
+body.dark-screen .dot.active { background: var(--gold-lt); }
+
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     STAGE
+     ========================================================= -->
+<div id="stage">
+
+  <!-- CURTAIN -->
+  <div id="curtain"></div>
+
+  <!-- PROGRESS DOTS -->
+  <div id="progress-dots">
+    <div class="dot active" data-screen="1"></div>
+    <div class="dot" data-screen="2"></div>
+    <div class="dot" data-screen="3"></div>
+    <div class="dot" data-screen="4"></div>
+  </div>
+
+  <!-- CONFETTI LAYER -->
+  <div id="confetti-layer"></div>
+
+  <!-- =======================================================
+       SCREEN 1 — GREETING CARD
+       ======================================================= -->
+  <section class="screen active" id="screen-1">
+    <!-- Background -->
+    <div class="bg-canvas">
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+    </div>
+
+    <!-- Corner ornaments -->
+    <div class="corner-ornament co-tl">
+      <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8,8 L8,70 Q8,102 40,102" class="co-svg-path co-line"/>
+        <path d="M18,8 L18,62 Q18,92 48,92" class="co-svg-path co-line" style="stroke-dasharray:4 4"/>
+        <line x1="8" y1="8" x2="70" y2="8" class="co-svg-path co-line"/>
+        <line x1="8" y1="18" x2="62" y2="18" class="co-svg-path co-line" style="stroke-dasharray:4 4"/>
+        <circle cx="8" cy="8" r="3" class="co-dot"/>
+        <circle cx="40" cy="8" r="1.5" class="co-dot" style="fill:rgba(26,58,107,.5)"/>
+      </svg>
+    </div>
+    <div class="corner-ornament co-tr">
+      <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8,8 L8,70 Q8,102 40,102" class="co-svg-path co-line"/>
+        <path d="M18,8 L18,62 Q18,92 48,92" class="co-svg-path co-line" style="stroke-dasharray:4 4"/>
+        <line x1="8" y1="8" x2="70" y2="8" class="co-svg-path co-line"/>
+        <line x1="8" y1="18" x2="62" y2="18" class="co-svg-path co-line" style="stroke-dasharray:4 4"/>
+        <circle cx="8" cy="8" r="3" class="co-dot"/>
+        <circle cx="40" cy="8" r="1.5" class="co-dot" style="fill:rgba(26,58,107,.5)"/>
+      </svg>
+    </div>
+    <div class="corner-ornament co-bl">
+      <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8,8 L8,70 Q8,102 40,102" class="co-svg-path co-line"/>
+        <path d="M18,8 L18,62 Q18,92 48,92" class="co-svg-path co-line" style="stroke-dasharray:4 4"/>
+        <line x1="8" y1="8" x2="70" y2="8" class="co-svg-path co-line"/>
+        <line x1="8" y1="18" x2="62" y2="18" class="co-svg-path co-line" style="stroke-dasharray:4 4"/>
+        <circle cx="8" cy="8" r="3" class="co-dot"/>
+        <circle cx="40" cy="8" r="1.5" class="co-dot" style="fill:rgba(26,58,107,.5)"/>
+      </svg>
+    </div>
+    <div class="corner-ornament co-br">
+      <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8,8 L8,70 Q8,102 40,102" class="co-svg-path co-line"/>
+        <path d="M18,8 L18,62 Q18,92 48,92" class="co-svg-path co-line" style="stroke-dasharray:4 4"/>
+        <line x1="8" y1="8" x2="70" y2="8" class="co-svg-path co-line"/>
+        <line x1="8" y1="18" x2="62" y2="18" class="co-svg-path co-line" style="stroke-dasharray:4 4"/>
+        <circle cx="8" cy="8" r="3" class="co-dot"/>
+        <circle cx="40" cy="8" r="1.5" class="co-dot" style="fill:rgba(26,58,107,.5)"/>
+      </svg>
+    </div>
+    <div class="deco-line top"></div>
+    <div class="deco-line bottom"></div>
+
+    <!-- Card -->
+    <div class="card-outer">
+      <div class="card-badge">
+        <span>Sebuah Perayaan Istimewa</span>
+      </div>
+
+      <div class="card-title">
+        <span class="big">Selamat Ulang Tahun</span>
+        <span class="sub">untuk diri sendiri yang luar biasa</span>
+      </div>
+
+      <div class="card-divider">
+        <svg class="card-divider-icon" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 1 L10.8 6.6 L17 6.6 L11.9 10.2 L13.8 15.8 L9 12.2 L4.2 15.8 L6.1 10.2 L1 6.6 L7.2 6.6 Z" fill="rgba(201,151,43,.6)" stroke="rgba(201,151,43,.8)" stroke-width=".5"/>
+        </svg>
+      </div>
+
+      <p class="card-body">
+        Di hari yang istimewa ini, izinkan dirimu sejenak berhenti dan benar-benar merasakan betapa jauhnya langkah yang telah kau tempuh, betapa banyak badai yang telah kau hadapi dengan dada terbuka, betapa kerasnya kau berjuang di hari-hari yang bahkan langit pun terasa berat, dan betapa luar biasanya kau tetap memilih untuk bangkit setiap kali jatuh. Kamu tumbuh dengan cara yang tidak selalu mudah, dengan luka yang mengajarkan, dengan kehilangan yang mendewasakan, dengan keheningan yang membentuk karakter, dan dengan impian yang menolak padam meskipun angin berkali-kali mencoba memadamkannya. Hari ini bukan sekadar tentang bertambahnya usia, ini adalah perayaan atas jiwa yang terus belajar, hati yang terus mencinta, dan semangat yang terus menyala di balik setiap kesederhanaan yang kau jalani. Berbahagialah, karena kamu sungguh layak mendapatkannya.
+      </p>
+
+      <div class="card-divider">
+        <svg class="card-divider-icon" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 1 L10.8 6.6 L17 6.6 L11.9 10.2 L13.8 15.8 L9 12.2 L4.2 15.8 L6.1 10.2 L1 6.6 L7.2 6.6 Z" fill="rgba(201,151,43,.6)" stroke="rgba(201,151,43,.8)" stroke-width=".5"/>
+        </svg>
+      </div>
+
+      <div class="card-signature">
+        <span class="card-sig-name">Selamanya milikmu</span>
+        <span class="card-sig-date">Hari yang paling berharga</span>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btn-to-2">
+      <span>Lanjutkan Perjalanan</span>
+      <span class="btn-arrow">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </button>
+  </section>
+
+  <!-- =======================================================
+       SCREEN 2 — CANDLE
+       ======================================================= -->
+  <section class="screen" id="screen-2">
+    <div class="bg-canvas">
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+    </div>
+    <div class="corner-ornament co-tl">
+      <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8,8 L8,70 Q8,102 40,102" class="co-svg-path co-line"/>
+        <line x1="8" y1="8" x2="70" y2="8" class="co-svg-path co-line"/>
+        <circle cx="8" cy="8" r="3" class="co-dot"/>
+      </svg>
+    </div>
+    <div class="corner-ornament co-tr">
+      <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8,8 L8,70 Q8,102 40,102" class="co-svg-path co-line"/>
+        <line x1="8" y1="8" x2="70" y2="8" class="co-svg-path co-line"/>
+        <circle cx="8" cy="8" r="3" class="co-dot"/>
+      </svg>
+    </div>
+    <div class="deco-line top"></div>
+    <div class="deco-line bottom"></div>
+
+    <div class="candle-scene">
+      <div class="candle-label">
+        <h2>Tutup matamu sejenak,<br>buat satu permohonan tulus</h2>
+        <p>lalu tiup lilinnya</p>
+      </div>
+
+      <div class="candle-wrap" id="candle-wrap">
+        <!-- Ambient light -->
+        <div class="candle-light-bg" id="candle-light"></div>
+
+        <!-- Flame -->
+        <div class="flame-container" id="flame-container">
+          <div class="flame-glow" id="flame-glow"></div>
+          <div class="flame" id="flame">
+            <div class="flame-outer"></div>
+            <div class="flame-inner"></div>
+          </div>
+          <div class="smoke-wrap">
+            <div class="smoke-particle"></div>
+            <div class="smoke-particle"></div>
+            <div class="smoke-particle"></div>
+          </div>
+        </div>
+
+        <!-- Wick -->
+        <div class="wick"></div>
+
+        <!-- Candle body -->
+        <div class="candle-body">
+          <div class="candle-stripe"></div>
+          <div class="candle-stripe"></div>
+          <div class="candle-stripe"></div>
+          <div class="candle-stripe"></div>
+          <div class="candle-shine"></div>
+          <div class="candle-wax-drip"></div>
+        </div>
+
+        <!-- Base -->
+        <div class="candle-plate"></div>
+      </div>
+
+      <div class="candle-cta-wrap">
+        <p class="candle-hint">Tekan saat kamu siap</p>
+        <button class="btn-blow" id="btn-blow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M4 12c0 0 2-4 8-4s8 4 8 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M4 16c0 0 2-3 6-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+          </svg>
+          <span>Tiup Lilin</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       SCREEN 3 — 3D LOVE
+       ======================================================= -->
+  <section class="screen" id="screen-3">
+    <div class="bg-canvas">
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+    </div>
+
+    <div class="love-scene">
+      <div class="love-3d-wrap">
+        <div class="love-3d" id="love3d">
+          <!-- Front face -->
+          <div class="heart-face front">
+            <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" width="220" height="200">
+              <defs>
+                <radialGradient id="hg1" cx="38%" cy="28%" r="70%">
+                  <stop offset="0%" stop-color="#FF6B8A"/>
+                  <stop offset="40%" stop-color="#D42545"/>
+                  <stop offset="80%" stop-color="#8B0C28"/>
+                  <stop offset="100%" stop-color="#5C0018"/>
+                </radialGradient>
+                <radialGradient id="hg-shine" cx="32%" cy="22%" r="40%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,.55)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                </radialGradient>
+                <filter id="hf1">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
+                  <feOffset dx="0" dy="6" result="offset"/>
+                  <feComposite in="SourceGraphic" in2="offset" operator="over"/>
+                </filter>
+              </defs>
+              <!-- Heart path: two bezier bumps + a V bottom -->
+              <path d="M110,170 C60,130 10,100 10,60 C10,30 30,14 55,14 C72,14 88,24 110,44 C132,24 148,14 165,14 C190,14 210,30 210,60 C210,100 160,130 110,170 Z"
+                fill="url(#hg1)"/>
+              <!-- Gloss overlay -->
+              <path d="M110,170 C60,130 10,100 10,60 C10,30 30,14 55,14 C72,14 88,24 110,44 C132,24 148,14 165,14 C190,14 210,30 210,60 C210,100 160,130 110,170 Z"
+                fill="url(#hg-shine)"/>
+              <!-- Edge highlight -->
+              <path d="M55,14 C72,14 88,24 110,44 C88,30 68,20 55,20" fill="rgba(255,255,255,.25)"/>
+            </svg>
+          </div>
+
+          <!-- Back face (slightly darker) -->
+          <div class="heart-face back">
+            <svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" width="220" height="200">
+              <path d="M110,170 C60,130 10,100 10,60 C10,30 30,14 55,14 C72,14 88,24 110,44 C132,24 148,14 165,14 C190,14 210,30 210,60 C210,100 160,130 110,170 Z"
+                fill="#6B0B1E"/>
+            </svg>
+          </div>
+
+          <!-- Particles -->
+          <div class="particle-field" id="particle-field"></div>
+
+          <!-- Text overlay -->
+          <div class="love-text-wrap">
+            <span class="love-hb-text">HAPPY BIRTHDAY</span>
+            <span class="love-sub-text">for you, always</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="love-caption">
+        <h2>Semua cinta ini untukmu</h2>
+        <p>satu perjalanan, satu jiwa, satu perayaan</p>
+      </div>
+
+      <button class="btn-gold" id="btn-to-4">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2v12M2 8l6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Buka Pesan Terakhir</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       SCREEN 4 — CLOSING
+       ======================================================= -->
+  <section class="screen" id="screen-4">
+    <div class="bg-canvas">
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+      <div class="bg-orb"></div>
+    </div>
+    <div class="corner-ornament co-tl">
+      <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8,8 L8,70 Q8,102 40,102" class="co-svg-path co-line"/>
+        <line x1="8" y1="8" x2="70" y2="8" class="co-svg-path co-line"/>
+        <circle cx="8" cy="8" r="3" class="co-dot"/>
+        <circle cx="8" cy="40" r="1.5" style="fill:rgba(26,58,107,.5)"/>
+      </svg>
+    </div>
+    <div class="corner-ornament co-br">
+      <svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8,8 L8,70 Q8,102 40,102" class="co-svg-path co-line"/>
+        <line x1="8" y1="8" x2="70" y2="8" class="co-svg-path co-line"/>
+        <circle cx="8" cy="8" r="3" class="co-dot"/>
+        <circle cx="8" cy="40" r="1.5" style="fill:rgba(26,58,107,.5)"/>
+      </svg>
+    </div>
+    <div class="deco-line top"></div>
+    <div class="deco-line bottom"></div>
+
+    <div class="closing-wrap">
+      <div class="closing-monogram">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 4 L16.4 10.8 L24 10.8 L17.8 15 L20.2 21.8 L14 17.6 L7.8 21.8 L10.2 15 L4 10.8 L11.6 10.8 Z"
+            fill="rgba(255,255,255,.9)" stroke="rgba(255,255,255,.4)" stroke-width=".5"/>
+        </svg>
+      </div>
+
+      <p class="closing-eyebrow">Sebuah catatan dari dalam hati</p>
+
+      <div class="closing-title">
+        <h2>Perjalanan belum usai,<br>dan itu adalah anugerah</h2>
+      </div>
+
+      <div class="closing-divider"></div>
+
+      <div class="closing-body">
+        <p>
+          Kehidupan bukan tentang seberapa sempurna langkahmu, melainkan tentang seberapa berani kamu tetap melangkah meski jalan tidak selalu terang. Setiap tahun yang berlalu membawa bersamanya pelajaran yang tidak akan pernah kamu temukan di tempat lain selain dari pengalamanmu sendiri. Kamu berhak bermimpi lebih besar, mencinta lebih dalam, dan menjadi lebih setia pada dirimu sendiri dari hari ke hari. Rasa syukur yang kamu tanamkan hari ini adalah benih yang akan tumbuh menjadi kebahagiaan di musim yang belum tiba. Percayalah pada prosesmu, percayalah pada waktu yang bekerja diam-diam untukmu, dan percayalah bahwa setiap hal yang sedang kamu perjuangkan memiliki maknanya sendiri. Dunia ini membutuhkan versi terbaikmu, dan perjalanan menuju ke sana dimulai dari satu hal sederhana: menerima dan merayakan dirimu apa adanya, hari ini, sekarang, sepenuhnya.
+        </p>
+      </div>
+
+      <div class="closing-tags">
+        <span class="tag tag-gold">Syukur</span>
+        <span class="tag tag-cobalt">Harapan</span>
+        <span class="tag tag-red">Keberanian</span>
+        <span class="tag tag-gold">Pertumbuhan</span>
+        <span class="tag tag-cobalt">Cinta Diri</span>
+      </div>
+
+      <button class="btn-restart" id="btn-restart">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+          <path d="M1.5 7.5 A6 6 0 1 0 3.5 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M1.5 3 L3.5 3 L3.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Mulai Lagi</span>
+      </button>
+    </div>
+  </section>
+
+</div><!-- /#stage -->
+
+<script>
+/* ============================================================
+   STATE & SCREENS
+   ============================================================ */
+let currentScreen = 1;
+const screens     = document.querySelectorAll('.screen');
+const dots        = document.querySelectorAll('.dot');
+const curtain     = document.getElementById('curtain');
+const body        = document.body;
+
+function goToScreen(n, delay = 0) {
+  setTimeout(() => {
+    const from = document.querySelector('.screen.active');
+    const to   = document.getElementById('screen-' + n);
+    if (!to || from === to) return;
+
+    // Curtain flash
+    curtain.classList.add('show');
+    setTimeout(() => {
+      from.classList.remove('active');
+      from.classList.add('exit-up');
+      setTimeout(() => from.classList.remove('exit-up'), 900);
+
+      to.classList.add('active');
+      currentScreen = n;
+      updateDots();
+      updateBodyClass();
+      curtain.classList.remove('show');
+    }, 200);
+  }, delay);
+}
+
+function updateDots() {
+  dots.forEach(d => d.classList.toggle('active', +d.dataset.screen === currentScreen));
+}
+function updateBodyClass() {
+  body.classList.toggle('dark-screen', currentScreen === 3);
+}
+
+/* ============================================================
+   BUTTON BINDINGS
+   ============================================================ */
+document.getElementById('btn-to-2').addEventListener('click', () => goToScreen(2));
+document.getElementById('btn-to-4').addEventListener('click', () => {
+  launchConfetti();
+  goToScreen(4);
+});
+document.getElementById('btn-restart').addEventListener('click', () => {
+  resetCandle();
+  goToScreen(1);
+});
+
+/* ============================================================
+   CANDLE / BLOW
+   ============================================================ */
+let candleBlown = false;
+const flameContainer = document.getElementById('flame-container');
+const candleLight    = document.getElementById('candle-light');
+
+document.getElementById('btn-blow').addEventListener('click', () => {
+  if (candleBlown) return;
+  candleBlown = true;
+
+  // Extinguish
+  flameContainer.classList.add('extinguished');
+  candleLight.style.opacity = '0';
+
+  // Transition to screen 3 after smoke lingers
+  setTimeout(() => {
+    launchConfetti();
+    goToScreen(3);
+  }, 2000);
+});
+
+function resetCandle() {
+  candleBlown = false;
+  flameContainer.classList.remove('extinguished');
+  candleLight.style.opacity = '';
+}
+
+/* ============================================================
+   PARTICLES (Screen 3)
+   ============================================================ */
+(function spawnParticles() {
+  const field  = document.getElementById('particle-field');
+  const colors = ['#C9972B','#E8C267','#2E5FAD','#D93047','#FFFFFF','#8B6319'];
+  const total  = 28;
+
+  for (let i = 0; i < total; i++) {
+    const p   = document.createElement('div');
+    p.className = 'ptcl';
+
+    const size  = Math.random() * 5 + 3;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const left  = Math.random() * 100;
+    const dur   = Math.random() * 5 + 4;
+    const delay = Math.random() * 6;
+
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      background:${color};
+      left:${left}%;
+      bottom: ${Math.random() * 20}%;
+      animation-duration:${dur}s;
+      animation-delay:${delay}s;
+      opacity:0;
+      border-radius:${Math.random() > .5 ? '50%' : '2px'};
+      box-shadow: 0 0 ${size*2}px ${color};
+    `;
+    field.appendChild(p);
+  }
+})();
+
+/* ============================================================
+   MICRO SHAPES (floating decorative)
+   ============================================================ */
+(function spawnMicroShapes() {
+  const screens = ['screen-1','screen-2','screen-4'];
+  const shapes  = ['circle','square','diamond'];
+  const colors  = [
+    'rgba(201,151,43,.22)',
+    'rgba(26,58,107,.18)',
+    'rgba(176,28,46,.18)',
+    'rgba(17,18,20,.1)'
+  ];
+
+  screens.forEach(sid => {
+    const sc = document.getElementById(sid);
+    if (!sc) return;
+    for (let i = 0; i < 12; i++) {
+      const m   = document.createElement('div');
+      m.className = 'micro-shape';
+
+      const size  = Math.random() * 8 + 4;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const shape = shapes[Math.floor(Math.random() * shapes.length)];
+      const left  = Math.random() * 90 + 5;
+      const dur   = Math.random() * 14 + 8;
+      const delay = Math.random() * 10;
+      const bot   = Math.random() * 20;
+
+      let borderRadius = '50%';
+      let transform = '';
+      if (shape === 'square') { borderRadius = '2px'; transform = 'rotate(20deg)'; }
+      if (shape === 'diamond') { borderRadius = '2px'; transform = 'rotate(45deg)'; }
+
+      m.style.cssText = `
+        width:${size}px; height:${size}px;
+        background:${color};
+        left:${left}%;
+        bottom:${bot}%;
+        border-radius:${borderRadius};
+        transform:${transform};
+        animation-duration:${dur}s;
+        animation-delay:${delay}s;
+      `;
+      sc.appendChild(m);
+    }
+  });
+})();
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+function launchConfetti() {
+  const layer  = document.getElementById('confetti-layer');
+  const colors = ['#C9972B','#E8C267','#1A3A6B','#2E5FAD','#B01C2E','#D93047','#111214','#FFFFFF'];
+  const count  = 80;
+
+  for (let i = 0; i < count; i++) {
+    const cf = document.createElement('div');
+    cf.className = 'cf';
+
+    const w    = Math.random() * 8 + 5;
+    const h    = Math.random() * 12 + 6;
+    const col  = colors[Math.floor(Math.random() * colors.length)];
+    const left = Math.random() * 100;
+    const dur  = Math.random() * 2.5 + 1.8;
+    const del  = Math.random() * 1.2;
+    const br   = Math.random() > .6 ? '50%' : '1px';
+
+    cf.style.cssText = `
+      width:${w}px; height:${h}px;
+      background:${col};
+      left:${left}%;
+      border-radius:${br};
+      animation-duration:${dur}s;
+      animation-delay:${del}s;
+    `;
+    layer.appendChild(cf);
+  }
+  setTimeout(() => { layer.innerHTML = ''; }, 5000);
+}
+
+/* ============================================================
+   SUBTLE PARALLAX on BG ORBS (tilt on pointer)
+   ============================================================ */
+document.addEventListener('pointermove', (e) => {
+  const nx = (e.clientX / window.innerWidth  - .5) * 2;
+  const ny = (e.clientY / window.innerHeight - .5) * 2;
+
+  document.querySelectorAll('.screen.active .bg-orb').forEach((orb, i) => {
+    const d = (i + 1) * 8;
+    orb.style.transform = `translate(${nx * d}px, ${ny * d}px) scale(1.04)`;
+  });
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+updateDots();
+updateBodyClass();
+</script>
+</body>
+</html>
